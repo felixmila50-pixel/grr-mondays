@@ -1,0 +1,44 @@
+name: Build Android APK
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Liberar espacio en disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Descargar el proyecto desde el Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download proyecto --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --dir "$RUNNER_TEMP"
+          unzip -q -o "$RUNNER_TEMP"/*.zip -d "$GITHUB_WORKSPACE"
+          ls "$GITHUB_WORKSPACE"
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-Android-
+
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          unityVersion: 2022.3.62f3
+          targetPlatform: Android
+          androidExportType: androidPackage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GRRMONDAYS-apk
+          path: build/Android
