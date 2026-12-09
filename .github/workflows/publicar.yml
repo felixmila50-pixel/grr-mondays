@@ -1,0 +1,29 @@
+name: Publicar proyecto en el repositorio
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar el proyecto desde el Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download proyecto --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --dir "$RUNNER_TEMP"
+          unzip -q -o "$RUNNER_TEMP"/*.zip -d "$RUNNER_TEMP/proyecto"
+          rm -rf "$RUNNER_TEMP/proyecto/.github"
+          cp -a "$RUNNER_TEMP/proyecto/." "$GITHUB_WORKSPACE/"
+
+      - name: Subir los archivos al repositorio
+        run: |
+          git config http.postBuffer 524288000
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Agregar proyecto Unity"
+          git push
