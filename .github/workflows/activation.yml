@@ -1,0 +1,17 @@
+name: Request activation file
+on: workflow_dispatch
+
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Request manual activation file
+        id: request
+        uses: game-ci/unity-request-activation-file@v2
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.request.outputs.filePath }}
+          path: ${{ steps.request.outputs.filePath }}
