@@ -10,18 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Liberar espacio en disco
+      - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
-
-      - name: Descargar el proyecto desde el Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download proyecto --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --dir "$RUNNER_TEMP"
-          unzip -q -o "$RUNNER_TEMP"/*.zip -d "$GITHUB_WORKSPACE"
-          ls "$GITHUB_WORKSPACE"
 
       - uses: actions/cache@v4
         with:
