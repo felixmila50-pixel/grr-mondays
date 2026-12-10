@@ -154,10 +154,6 @@ public class MathGameScript : MonoBehaviour
 	{
 		playerAnswer.text = string.Empty;
 		problem++;
-		if (!TouchInput.IsMobile)
-		{
-			playerAnswer.ActivateInputField();
-		}
 		if (problem <= 3)
 		{
 			QueueAudio(bal_problems[problem - 1]);

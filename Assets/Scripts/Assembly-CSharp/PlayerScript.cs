@@ -132,7 +132,7 @@ public class PlayerScript : MonoBehaviour
 
 	private void MouseMove()
 	{
-		float num = (Input.GetAxis("Mouse X") * mouseSensitivity + TouchInput.ConsumeYaw()) * Time.timeScale * flipaturn;
+		float num = TouchInput.ConsumeYaw() * Time.timeScale * flipaturn;
 		if (!float.IsNaN(num) && !float.IsNaN(fliparoo))
 		{
 			Vector3 eulerAngles = playerRotation.eulerAngles;

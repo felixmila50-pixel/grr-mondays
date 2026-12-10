@@ -11,7 +11,7 @@ public class MobileUiFix : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
     {
-        if (!TouchInput.IsMobile || FindObjectOfType<MobileUiFix>() != null)
+        if (FindObjectOfType<MobileUiFix>() != null)
         {
             return;
         }

@@ -26,6 +26,7 @@ public class TouchControls : MonoBehaviour
 
     private const float LookDegreesPerPixel = 0.12f;
     private const float JoyDeadzone = 0.3f;
+    private const float JoyRadius = 0.075f;
 
     private readonly List<Btn> gameBtns = new List<Btn>();
     private readonly List<Btn> pauseBtns = new List<Btn>();
@@ -40,6 +41,7 @@ public class TouchControls : MonoBehaviour
     private Font font;
     private Image joyBase;
     private Image joyKnob;
+    private Btn useBtn;
 
     private GameControllerScript gc;
     private MathGameScript math;
@@ -63,7 +65,7 @@ public class TouchControls : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
     {
-        if (!TouchInput.IsMobile || UnityEngine.Object.FindObjectOfType<TouchControls>() != null)
+        if (UnityEngine.Object.FindObjectOfType<TouchControls>() != null)
         {
             return;
         }
@@ -81,7 +83,7 @@ public class TouchControls : MonoBehaviour
 
     private void Awake()
     {
-        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        font = Resources.Load<Font>("Fonts/COMIC");
         circleSprite = MakeCircleSprite();
         squareSprite = MakeSquareSprite();
         btnSprite = LoadSprite("Button");
@@ -141,7 +143,6 @@ public class TouchControls : MonoBehaviour
         r.anchorMax = new Vector2(0.5f + iconScale * 0.5f, 0.5f + iconScale * 0.5f);
         r.offsetMin = Vector2.zero;
         r.offsetMax = Vector2.zero;
-        b.txt.enabled = false;
     }
 
     private static Sprite MakeSquareSprite()
@@ -215,17 +216,18 @@ public class TouchControls : MonoBehaviour
         Btn b = Add(gameBtns, label, visible, true);
         b.hasAction = true;
         b.action = action;
+        b.txt.enabled = false;
         return b;
     }
 
     private void BuildButtons()
     {
         Func<bool> always = () => true;
-        Skin(ActionBtn("USE", InputAction.Interact, always), "PickUp", 0.7f);
+        useBtn = ActionBtn("USE", InputAction.Interact, always);
+        Skin(useBtn, "PickUp", 0.7f);
         Skin(ActionBtn("RUN", InputAction.Run, always), "RunSprite", 0.7f);
         Skin(ActionBtn("ITEM", InputAction.UseItem, always), "ItemButton", 0.8f);
         Skin(ActionBtn("BACK", InputAction.LookBehind, always), "Mirror", 0.8f);
-        Skin(ActionBtn("JUMP", InputAction.Jump, () => gc != null && gc.player != null && gc.player.jumpRope), null, 0f);
         Skin(ActionBtn("PAUSE", InputAction.PauseOrCancel, always), "Pause", 0.55f);
 
         string[] keys = new string[12] { "7", "8", "9", "4", "5", "6", "1", "2", "3", "-", "0", "C" };
@@ -284,9 +286,6 @@ public class TouchControls : MonoBehaviour
                 break;
             case "PAUSE":
                 Place(b, R - 0.07f * u, T - 0.07f * u, 0.05f * u, 0.05f * u);
-                break;
-            case "JUMP":
-                Place(b, R - 0.14f * u, B + 0.68f * u, 0.08f * u, 0.08f * u);
                 break;
             }
         }
@@ -460,7 +459,7 @@ public class TouchControls : MonoBehaviour
     {
         if (t.fingerId == joyFinger)
         {
-            float radius = 0.12f * Mathf.Min(Screen.width, Screen.height);
+            float radius = JoyRadius * Mathf.Min(Screen.width, Screen.height);
             joyVec = Vector2.ClampMagnitude((t.position - joyOrigin) / radius, 1f);
         }
         else if (t.fingerId == lookFinger && showGame)
@@ -527,6 +526,7 @@ public class TouchControls : MonoBehaviour
         {
             im.SetTouchAction(b.action, showGame && b.held);
         }
+        im.SetTouchAction(InputAction.Jump, showGame && useBtn.held);
         im.SetTouchAction(InputAction.Slot0, showGame && slotHeld[0]);
         im.SetTouchAction(InputAction.Slot1, showGame && slotHeld[1]);
         im.SetTouchAction(InputAction.Slot2, showGame && slotHeld[2]);
@@ -578,7 +578,7 @@ public class TouchControls : MonoBehaviour
             Vector2 center = (joyFinger >= 0) ? joyOrigin : joyHome;
             joyBase.rectTransform.anchoredPosition = center;
             joyBase.color = new Color(1f, 1f, 1f, joyFinger >= 0 ? 0.22f : 0.12f);
-            joyKnob.rectTransform.anchoredPosition = center + joyVec * (0.12f * u);
+            joyKnob.rectTransform.anchoredPosition = center + joyVec * (JoyRadius * u);
             joyKnob.color = new Color(1f, 1f, 1f, joyFinger >= 0 ? 0.45f : 0.2f);
         }
     }

@@ -972976,8 +972976,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Distance Meter
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9b5a40c389344c44da56a0465b000765, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: d2013f8cf8f75da498f9b682d3423751, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 455ef963bc2106b41b90eadc63c7fbf1, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: dbe602dd88857c643b3783d29756ccfe, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

@@ -95,7 +95,7 @@ public class InputManager : Singleton<InputManager>
         {
             return true;
         }
-        if (TouchInput.IsMobile && key >= KeyCode.Mouse0 && key <= KeyCode.Mouse6)
+        if (key >= KeyCode.Mouse0 && key <= KeyCode.Mouse6)
         {
             return false;
         }
